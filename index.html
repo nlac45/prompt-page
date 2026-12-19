@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>prompt ☆</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="board" id="board">
+    <!-- 모바일 왼쪽 장식 줄 -->
+    <aside class="gutter" aria-hidden="true">
+      <span style="top:17%">☆</span>
+      <span style="top:30%">♡</span>
+      <span style="top:46%">&amp;☆</span>
+      <span style="top:52%; color:#c0265a; font-size:11px">ㅍㅅㅍ</span>
+      <span style="top:87%; color:#930fff; font-size:11px">&gt;///&lt;;</span>
+    </aside>
+    <!-- 페어 칸은 app.js 가 data.js 내용으로 채웁니다 -->
+    <p class="foot" aria-hidden="true">prompt <span>☆</span></p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

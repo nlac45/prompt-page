@@ -1,0 +1,423 @@
+/* ---------- 이름 폰트 ---------- */
+@font-face {
+  font-family: "mieszkanie9";
+  src: url("fonts/mieszkanie9.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Buttons";
+  src: url("fonts/Buttons.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* =========================================================
+   기본값 (모바일 우선)
+   ========================================================= */
+:root {
+  --ink: #111;
+  --line: #8a8a8a;
+  --bar-h: 7px;
+  --gap: 12px;          /* 의상 카드 사이 간격 */
+  --open-scale: 1.6;    /* 모바일: 의상을 눌렀을 때 프롬프트 칸 높이 (카드 높이의 몇 배) */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: var(--ink); }
+body {
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+
+/* ---------- 보드 (모바일: 장식줄 + 페어 2열) ---------- */
+.board {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 14px;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 14px 20px 6px;
+}
+
+.gutter { grid-area: 1 / 1; position: relative; }
+.gutter span {
+  position: absolute;
+  right: 4px;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.foot {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 13px 2px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.foot span { margin-left: 5px; font-size: 14px; }
+
+/* ---------- 페어 한 칸 ---------- */
+.pair {
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "main"
+    "barmid"
+    "outfits"
+    "barend"
+    "note";
+  align-content: start;
+  min-width: 0;
+}
+
+.pair-title {
+  grid-area: title;
+  margin: 0 0 6px;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.3;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+}
+.pair-title .name { color: var(--team); font-size: 19px; }
+.pair-title .suffix { font-size: 13px; letter-spacing: 0; }
+.pair-title .prefix { display: none; }
+
+/* 타이틀 옆 외형 프롬프트 복사 버튼 (캐릭터 대표색) */
+.look-btns {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+  gap: 5px;
+}
+.look-copy {
+  position: relative;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--on);
+  cursor: pointer;
+  transition: transform .12s;
+}
+.look-copy::after { content: ""; position: absolute; inset: -5px -3px; }  /* 누르기 쉽게 터치 영역 넓힘 */
+.look-copy:active { transform: scale(.9); }
+.look-copy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar { height: var(--bar-h); background: var(--team); }
+
+.main { grid-area: main; margin: 0; }
+.main .ph { aspect-ratio: 148 / 205; border: 1px solid var(--line); border-top: 0; }
+
+.bar-mid { grid-area: barmid; margin: 10px 0 20px; }
+.bar-end { grid-area: barend; margin-top: 12px; }
+
+.note {
+  grid-area: note;
+  margin: 2px 0 0;
+  min-height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--team);
+  text-align: center;
+}
+
+.panel, .deco { display: none; }
+
+/* ---------- 사진 칸 (사진 없으면 빈 칸) ---------- */
+.ph {
+  position: relative;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, #fbfbfb 0 8px, #f3f3f3 8px 16px);
+}
+.ph::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: #b9b9b9;
+}
+.ph img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+/* ---------- 의상 목록: 2개만 보이고 나머지는 스크롤 ---------- */
+.outfits-wrap {
+  grid-area: outfits;
+  position: relative;
+  container-type: inline-size;
+  --card-h: calc(100cqw * 2 / 3);
+}
+.outfits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: calc(var(--card-h) * 2 + var(--gap));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  scrollbar-width: thin;
+  scrollbar-color: var(--team) transparent;
+}
+.outfits::-webkit-scrollbar { width: 4px; }
+.outfits::-webkit-scrollbar-thumb { background: var(--team); border-radius: 4px; }
+
+/* 아래에 의상이 더 있으면 살짝 흐리게 */
+.outfits-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 26px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.outfits-wrap.more-below::after { opacity: 1; }
+
+.card {
+  position: relative;
+  flex: 0 0 var(--card-h);
+  height: var(--card-h);
+  scroll-snap-align: start;
+}
+.card-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card-face .ph { width: 100%; height: 100%; }
+.card-face .ph::after { content: none; }   /* 의상 칸엔 글자 없음 */
+.card-face:hover { border-color: var(--team); }
+.card-face:focus-visible { outline: 2px solid var(--team); outline-offset: 2px; }
+
+/* 모바일: 누른 의상 칸 자리에 프롬프트 칸 2개 */
+.card-back { display: none; }
+.card.is-open { flex-basis: calc(var(--card-h) * var(--open-scale)); height: calc(var(--card-h) * var(--open-scale)); }
+.card.is-open .card-face { visibility: hidden; }
+.card.is-open .card-back {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.card-boxes {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #999;
+  font-size: 15px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.card-close:hover { color: #111; }
+
+/* ---------- 프롬프트 칸 ---------- */
+.pbox {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  border: 2px solid var(--c);
+  background: #fff;
+  padding: 5px 20px 5px 6px;   /* 오른쪽은 버튼 자리 */
+}
+.pbox-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;          /* 칸 크기는 고정, 넘치면 스크롤 */
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 10.5px;
+  line-height: 1.4;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c) transparent;
+}
+.pbox-text::-webkit-scrollbar { width: 4px; }
+.pbox-text::-webkit-scrollbar-thumb { background: var(--c); border-radius: 4px; }
+.pbox-text:focus-visible { outline: none; }
+.pbox-text.is-empty::before { content: "(비어 있음)"; color: #bbb; }
+
+.pbox-copy {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: #9a9a9a;
+  cursor: pointer;
+  transition: color .15s;
+}
+.pbox-copy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pbox-copy:hover, .pbox-copy.done { color: #111; }
+
+/* ---------- 복사 알림 ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 12px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 10;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 작은 폰 (가로 380px 이하): 타이틀 줄이 넘치지 않게 조금 줄임 */
+@media (max-width: 380px) {
+  .board { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+  .gutter span { font-size: 15px; }
+  .pair-title { gap: 5px; }
+  .pair-title .name { font-size: 17px; }
+  .pair-title .suffix { font-size: 12px; }
+  .foot { font-size: 12px; }
+  .foot span { margin-left: 3px; font-size: 12px; }
+}
+
+/* =========================================================
+   PC 화면
+   [프롬프트 칸] [의상 목록] [장식] [큰 사진] [이름]
+   ========================================================= */
+@media (min-width: 920px) {
+  :root { --gap: 16px; }
+
+  .board {
+    display: block;
+    max-width: 940px;
+    padding: 24px 24px 36px;
+    --panel-w: 300px;
+    --card-w: 220px;
+    --main-w: 220px;
+  }
+  .gutter, .note, .bar-mid, .bar-end { display: none; }
+
+  .pair {
+    grid-template-columns: var(--panel-w) 44px var(--card-w) 52px var(--main-w);
+    grid-template-areas:
+      ".     . .       title title"
+      "panel . outfits deco  main";
+    margin-bottom: 22px;
+  }
+
+  .pair-title {
+    margin: 0 0 6px -22px;
+    gap: 22px;
+  }
+  .look-btns { gap: 7px; }
+  .pair-title .suffix { font-size: 15px; }
+  .pair-title .prefix { display: inline; font-size: 17px; margin-right: -20px; }
+  .pair-title .name { font-size: 20px; }
+
+  .main .ph { aspect-ratio: auto; height: calc(var(--card-w) * 4 / 3 + var(--gap) - var(--bar-h)); }
+
+  /* 장식 (☆ ♡ 등) */
+  .deco {
+    grid-area: deco;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 0 0;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .deco span:first-child { align-self: center; }
+  .deco span:last-child { margin: 0 0 calc(var(--card-w) * 2 / 3 + var(--gap) + 2px) 2px; font-size: 15px; }
+  .pair:nth-of-type(2) .deco { padding-top: 0; }
+  .pair:nth-of-type(2) .deco span:first-child { align-self: start; font-size: 11px; margin: 2px 0 0 4px; }
+  .pair:nth-of-type(2) .deco span:last-child { margin: 0 0 22px; font-size: 11px; align-self: end; }
+
+  .look-copy { width: 22px; height: 22px; padding: 5px; }
+  .look-copy:hover { transform: scale(1.08); }
+
+  /* 프롬프트 패널: 의상 칸 높이와 같게 고정 */
+  .panel {
+    grid-area: panel;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* 누른 의상 카드와 같은 높이·같은 위치: 윗칸 = 카드 윗선, 아랫칸 = 카드 아랫선 */
+    height: calc(var(--card-w) * 2 / 3);
+    margin-top: var(--panel-top, 0px);
+  }
+  .pbox { padding: 7px 30px 7px 10px; }
+  .pbox-text { font-size: 12px; line-height: 1.5; }
+  .pbox-copy { width: 24px; height: 24px; padding: 4px; right: 3px; bottom: 3px; }
+
+  /* PC에서는 의상 칸이 뒤집히지 않고 선택 표시만 */
+  .card.is-open { flex-basis: var(--card-h); height: var(--card-h); }
+  .card.is-open .card-face { visibility: visible; border-color: var(--team); box-shadow: 0 0 0 1px var(--team); }
+  .card.is-open .card-back { display: none; }
+
+  .foot {
+    justify-self: auto;
+    margin: -6px 0 0 calc(var(--panel-w) + 44px + var(--card-w) - 40px);
+    font-size: 16px;
+  }
+  .foot span { margin-left: 14px; font-size: 18px; }
+}
