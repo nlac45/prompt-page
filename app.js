@@ -237,4 +237,16 @@
   }
 
   DATA.forEach(p => board.insertBefore(buildPair(p), foot));
+
+  /* PC: 화면 크기가 달라도 같은 비율로 보이게 페이지 전체를 확대·축소
+     기준 화면(가로 1754 × 세로 921)에서 보이는 모습 그대로 유지 */
+  const REF_W = 1754, REF_H = 921;
+  const desktop = window.matchMedia('(min-width: 920px)');
+  function fitBoard() {
+    board.style.zoom = desktop.matches
+      ? Math.min(window.innerWidth / REF_W, window.innerHeight / REF_H).toFixed(4)
+      : '';
+  }
+  window.addEventListener('resize', fitBoard);
+  fitBoard();
 })();
